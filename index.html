@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cute Crepe Shop</title>
+    <script src="https://unpkg.com/kaboom@3000.0.1/dist/kaboom.js"></script>
+</head>
+<body style="background-color: #fce4ec; margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh;">
+    <script>
+        // 1. ตั้งค่าเริ่มต้นของเกม
+        kaboom({
+            background: [252, 228, 236], // สีชมพูพาสเทล
+            width: 400,
+            height: 600,
+            scale: 1,
+            letterbox: true,
+        });
+
+        // 2. โหลด Asset (สมมติใช้ Placeholder ไปก่อน)
+        // ถ้าคุณมีไฟล์ภาพ Pixel Art ของตัวเอง ให้เปลี่ยน URL ตรงนี้ครับ
+        loadBean(); // ตัวละครมาตราฐานของ Kaboom
+
+        // 3. ฉากหลักของเกม
+        scene("main", () => {
+            let score = 0;
+            const toppings = ["Chocolate", "Strawberry", "Banana"];
+            let currentOrder = toppings[Math.floor(Math.random() * toppings.length)];
+
+            // แสดงคะแนน
+            const scoreLabel = add([
+                text(`Money: $${score}`),
+                pos(20, 20),
+                color(0, 0, 0)
+            ]);
+
+            // แสดง Order ของลูกค้า
+            const orderLabel = add([
+                text(`Order: ${currentOrder}`, { size: 24 }),
+                pos(center().x, 150),
+                anchor("center"),
+                color(80, 50, 20)
+            ]);
+
+            // ตัวละครลูกค้า (แทนด้วยเจ้า Bean)
+            add([
+                sprite("bean"),
+                pos(center().x, 80),
+                anchor("center"),
+                scale(1.5)
+            ]);
+
+            // วาดเตาเครป (วงกลมง่ายๆ)
+            add([
+                circle(80),
+                pos(center().x, 350),
+                color(255, 200, 100),
+                outline(4),
+                anchor("center"),
+            ]);
+
+            // สร้างปุ่มเลือกท็อปปิ้ง
+            toppings.forEach((topping, index) => {
+                const btn = add([
+                    rect(100, 40, { radius: 8 }),
+                    pos(center().x, 480 + (index * 50)),
+                    area(),
+                    anchor("center"),
+                    color(255, 255, 255),
+                    outline(2)
+                ]);
+
+                btn.add([
+                    text(topping, { size: 16 }),
+                    anchor("center"),
+                    color(0, 0, 0)
+                ]);
+
+                // ระบบ Check Order เมื่อคลิก
+                btn.onClick(() => {
+                    if (topping === currentOrder) {
+                        score += 10;
+                        burp(); // เสียงตลกๆ เวลาทำถูก
+                        // สุ่ม Order ใหม่
+                        currentOrder = toppings[Math.floor(Math.random() * toppings.length)];
+                        orderLabel.text = `Order: ${currentOrder}`;
+                        scoreLabel.text = `Money: $${score}`;
+                    } else {
+                        shake(10); // จอสั่นเมื่อทำผิด
+                    }
+                });
+            });
+        });
+
+        // เริ่มเกมที่ฉาก main
+        go("main");
+    </script>
+</body>
+</html>
